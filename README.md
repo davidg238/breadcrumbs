@@ -92,8 +92,13 @@ Features:
 
 The project summary shows a device-local usage banner with two rolling windows —
 **Current session** (5 hours) and **All models** (7 days) — computed from the token
-counts already stored in `~/.claude/breadcrumbs.db`. Totals and the approximate reset
-countdown are always exact for this machine.
+counts stored in `breadcrumbs.db`. When Claude Code splits one response
+across several transcript lines, Breadcrumbs counts its usage once and keeps all
+the content blocks.
+
+After updating, run `python3 install.py` again to refresh the hooks and recalculate
+usage for sessions whose original transcripts are still available. Older rows
+without a transcript cannot be reliably deduplicated from token counts alone.
 
 To also show an approximate `/usage`-style percentage, create
 `~/.claude/breadcrumbs_usage.json`:

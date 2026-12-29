@@ -98,7 +98,9 @@ def main():
                 if not cwd:
                     cwd = "/" + slug.replace("-", "/")
 
-                input_json = json.dumps({"session_id": session_id, "cwd": cwd})
+                input_json = json.dumps({
+                    "session_id": session_id, "cwd": cwd, "transcript_path": str(jsonl),
+                })
                 subprocess.run(
                     [sys.executable, str(DEST), "sync"],
                     input=input_json, capture_output=True, text=True,
