@@ -430,6 +430,7 @@ def handle_sync(hook_input):
 
         sequence = 0
         session_meta_set = False
+        usage_owners = {}
 
         for line in lines:
             line = line.strip()
@@ -475,6 +476,20 @@ def handle_sync(hook_input):
             content = msg.get("content", "")
             model = msg.get("model")
             usage = msg.get("usage")
+            # Claude Code repeats one API message's usage on its content blocks.
+            # Keep every block, but only the latest usage snapshot for that call.
+            message_id = msg.get("id")
+            request_id = entry.get("requestId")
+            if (entry_type == "assistant" and usage and isinstance(message_id, str)
+                    and message_id and (request_id is None or isinstance(request_id, str))):
+                key = (message_id, request_id)
+                previous = usage_owners.get(key)
+                if previous and previous != uuid:
+                    db.execute(
+                        "UPDATE messages SET usage_json = NULL WHERE session_id = ? AND uuid = ?",
+                        (session_id, previous),
+                    )
+                usage_owners[key] = uuid
             usage_json_str = json.dumps(usage) if usage else None
 
             content_text = extract_text(content)
